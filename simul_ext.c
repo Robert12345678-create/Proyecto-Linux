@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <stdlib.h>
+#include <stdlib.h>
 
 #define MAX_BLOQUES_PARTICION 1
 #define LEN_NFICH 1
@@ -68,25 +69,68 @@ void bytemaps(char* bmap_bloques, char* bmap_inodos){
 	printf("\n");
 }
 
-/*void dir(){
+void dir(){
 	
 	
 }
 
-char* rename(){
+FILE rename(char* filename, char* contenidoFichero, char* nombreFicheroViejo){
+	char* nuevofichero = fopen(filename, "w");
 	
+	fprintf("%s", contenidoFichero);
+	
+	remove(nombreFicheroViejo);
+	
+	return nuevofichero;
+}
+
+void imprimir(char* String){
+	
+	printf("%s", String);
 	
 }
 
-void imprimir(){
-	
-	
-}*/
+
+/* Lee una línea de stdin sin límite de tamaño.
+ * Devuelve un string en memoria dinámica (hay que hacer free) o NULL en EOF. */
+char *leer_linea(void) {
+    size_t capacidad = 16, longitud = 0;
+    char *buf = malloc(capacidad);
+    int c;
+
+    if (buf == NULL)
+        return NULL;
+
+    while ((c = getchar()) != '\n' && c != EOF) {
+        if (longitud + 1 >= capacidad) {            /* sin sitio: duplicar */
+            capacidad *= 2;
+            char *tmp = realloc(buf, capacidad);
+            if (tmp == NULL) {
+                free(buf);
+                return NULL;
+            }
+            buf = tmp;
+        }
+        buf[longitud++] = (char)c;
+    }
+
+    if (c == EOF && longitud == 0) {                /* nada que leer */
+        free(buf);
+        return NULL;
+    }
+    buf[longitud] = '\0';
+    return buf;
+}
+
+
+
 
 
 
 void main(int argc, char** argv){
 	FILE *fp;
+	int exit = 0;
+	char* lineaLeida = NULL;
 	
 	//Definir structuras
 	EXT_ENTRADA_DIR	entradaDirector;
@@ -98,9 +142,25 @@ void main(int argc, char** argv){
 	//Abrir el fichero
 	fp = fopen("participacion.bin", "r+w");
 		
+		
+	while(exit != 1){
+
+		printf(">> ");
+
+		//Leer lo que escribe el usuario
+		lineaLeida = leer_linea();
+		
+		if (strcmp(lineaLeida, "dir") == 0) {
+			printf("Work in Progress\n");
+		}
+		else {
+			printf("Error: No existe este comando\n");
+		}
+
+	}
 	
 	//Dar valores Bloque
-	SuperBloque.s_inodes_count = fp.
+	//SuperBloque.s_inodes_count = fp.
 	
 	//Al escibri info se pasa esto
 	info(SuperBloque.s_block_size, SuperBloque.s_inodes_count, SuperBloque.s_free_inodes_count, SuperBloque.s_blocks_count, SuperBloque.s_free_blocks_count, SuperBloque.s_first_data_block);
