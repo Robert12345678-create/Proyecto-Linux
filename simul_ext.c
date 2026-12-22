@@ -4,11 +4,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MAX_BLOQUES_PARTICION 1
+#define MAX_BLOQUES_PARTICION 100
 #define LEN_NFICH 1
-#define MAX_INODOS 1
-#define SIZE_BLOQUE 200
-#define	MAX_NUMS_BLOQUE_INODO 1
+#define MAX_INODOS 24
+#define SIZE_BLOQUE 512
+#define	MAX_NUMS_BLOQUE_INODO 7
 
 
 /* Estructura del superbloque */
