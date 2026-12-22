@@ -69,19 +69,11 @@ void bytemaps(char* bmap_bloques, char* bmap_inodos){
 	printf("\n");
 }
 
-void dir(){
+void dir(FILE* directorio){
 	
-	
-}
-
-FILE rename(char* filename, char* contenidoFichero, char* nombreFicheroViejo){
-	char* nuevofichero = fopen(filename, "w");
-	
-	fprintf("%s", contenidoFichero);
-	
-	remove(nombreFicheroViejo);
-	
-	return nuevofichero;
+	for(int i = 0; i < sizeof(directorio); i++){
+		printf("%s\t\ttamano:%d\t\tinodo:%d bloques:");
+	}
 }
 
 void imprimir(char* String){
@@ -150,8 +142,19 @@ void main(int argc, char** argv){
 		//Leer lo que escribe el usuario
 		lineaLeida = leer_linea();
 		
-		if (strcmp(lineaLeida, "dir") == 0) {
-			printf("Work in Progress\n");
+		char* funcion = strtok(lineaLeida," ");
+		if (strcmp(funcion, "dir") == 0) {
+			//dir();
+		}
+		else if (strcmp(funcion, "rename") == 0) {
+			
+			
+			int resRename = rename(strtok(NULL, " "), strtok(NULL, " "));
+		
+			if(resRename != 0){
+				printf("Error al renombrer el fichero\n");
+			}
+			
 		}
 		else {
 			printf("Error: No existe este comando\n");
