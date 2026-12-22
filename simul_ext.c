@@ -2,6 +2,7 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define MAX_BLOQUES_PARTICION 1
 #define LEN_NFICH 1
