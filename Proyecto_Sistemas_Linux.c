@@ -119,8 +119,110 @@ int Borrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,
 }//FIN FUNCION BORRAR
 
 
-int Copiar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,  EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock, EXT_DATOS *memdatos, char *nombreorigen, char *nombredestino,  FILE *fich);
-		   
+int Copiar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,
+           EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock,
+           EXT_DATOS *memdatos, char *nombreorigen, char *nombredestino,
+           FILE *fich) {
+	int pos_origen = -1;
+	int hueco_dir = -1;
+
+	// 1. Buscar el origen en el directorio (i = 1), comprobar que destino no existe
+	// y guardar el primer hueco libre.
+	for (int i = 1; i < MAX_FICHEROS; i++) {
+		if (directorio[i].dir_inodo == NULL_INODO) {
+			if (hueco_dir == -1) {
+				hueco_dir = i;
+			}
+		} else {
+			if (strcmp(directorio[i].dir_nfich, nombreorigen) == 0) {
+				pos_origen = i;
+			}
+			if (strcmp(directorio[i].dir_nfich, nombredestino) == 0) {
+				printf("ERROR: El fichero destino %s ya existe\n", nombredestino);
+				return -1;
+			}
+		}
+	}
+
+	if (pos_origen == -1) {
+		printf("ERROR: Fichero origen %s no encontrado\n", nombreorigen);
+		return -1;
+	}
+	if (hueco_dir == -1) {
+		printf("ERROR: No hay espacio en el directorio\n");
+		return -1;
+	}
+
+	// 2. Buscar el primer inodo libre (i = 3).
+	int inodo_dest = -1;
+	for (int i = 3; i < MAX_INODOS && inodo_dest == -1; i++) {
+		if (ext_bytemaps->bmap_inodos[i] == 0) {
+			inodo_dest = i;
+		}
+	}
+
+	if (inodo_dest == -1) {
+		printf("ERROR: No hay inodos libres\n");
+		return -1;
+	}
+
+	// 3. Marcarlo ocupado, restar 1 en s_free_inodes_count, copiar el tamaño
+	// e inicializar sus punteros a NULL_BLOQUE.
+	int inodo_orig = directorio[pos_origen].dir_inodo;
+	ext_bytemaps->bmap_inodos[inodo_dest] = 1;
+	ext_superblock->s_free_inodes_count--;
+	inodos->blq_inodos[inodo_dest].size_fichero = inodos->blq_inodos[inodo_orig].size_fichero;
+
+	for (int j = 0; j < MAX_NUMS_BLOQUE_INODO; j++) {
+		inodos->blq_inodos[inodo_dest].i_nbloque[j] = NULL_BLOQUE;
+	}
+
+	// 4. Por cada bloque del origen, buscar uno libre (desde PRIM_BLOQUE_DATOS),
+	// marcarlo ocupado, restar 1 en s_free_blocks_count, guardarlo en el inodo destino
+	// y copiar los datos con memcpy.
+	for (int j = 0; j < MAX_NUMS_BLOQUE_INODO; j++) {
+		int blq_orig = inodos->blq_inodos[inodo_orig].i_nbloque[j];
+		if (blq_orig != NULL_BLOQUE) {
+			int blq_dest = -1;
+			for (int k = PRIM_BLOQUE_DATOS; k < MAX_BLOQUES_PARTICION && blq_dest == -1; k++) {
+				if (ext_bytemaps->bmap_bloques[k] == 0) {
+					blq_dest = k;
+				}
+			}
+
+			if (blq_dest == -1) {
+				printf("ERROR: No hay bloques libres\n");
+				// Liberamos los bloques ya asignados y el inodo para no dejar basura
+				for (int m = 0; m < j; m++) {
+					int blq_lib = inodos->blq_inodos[inodo_dest].i_nbloque[m];
+					if (blq_lib != NULL_BLOQUE) {
+						ext_bytemaps->bmap_bloques[blq_lib] = 0;
+						ext_superblock->s_free_blocks_count++;
+						inodos->blq_inodos[inodo_dest].i_nbloque[m] = NULL_BLOQUE;
+					}
+				}
+				inodos->blq_inodos[inodo_dest].size_fichero = 0;
+				ext_bytemaps->bmap_inodos[inodo_dest] = 0;
+				ext_superblock->s_free_inodes_count++;
+				return -1;
+			}
+
+			ext_bytemaps->bmap_bloques[blq_dest] = 1;
+			ext_superblock->s_free_blocks_count--;
+			inodos->blq_inodos[inodo_dest].i_nbloque[j] = blq_dest;
+
+			memcpy(memdatos[blq_dest - PRIM_BLOQUE_DATOS].dato,
+			       memdatos[blq_orig - PRIM_BLOQUE_DATOS].dato,
+			       SIZE_BLOQUE);
+		}
+	}
+
+	// 5. Guardar el nombre y el inodo destino en el hueco del directorio.
+	strcpy(directorio[hueco_dir].dir_nfich, nombredestino);
+	directorio[hueco_dir].dir_inodo = inodo_dest;
+
+	return 0;
+}//FIN FUNCION COPIAR		   
 		   
 		   
 void Grabarinodosydirectorio(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, FILE *fich){
