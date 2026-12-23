@@ -225,6 +225,7 @@ int Copiar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,
 }//FIN FUNCION COPIAR		   
 		   
 		   
+		   
 void Grabarinodosydirectorio(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, FILE *fich){
 	fseek(fich, 2 * SIZE_BLOQUE, SEEK_SET);
 	fwrite(inodos, SIZE_BLOQUE, 1, fich);
@@ -325,12 +326,7 @@ int main(){
 	char *orden;
 	char *argumento1;
 	char *argumento2;
-	 
-	int i,j;
-	unsigned long int m;
 	
-	int entradadir;
-    int grabardatos;
     FILE *fent;
 	
 	//  Definir structuras
@@ -396,7 +392,7 @@ int main(){
 			Borrar(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock,  argumento1,  fent);
 			continue;
 		}
-		else if(strcmp(orden,"copy")==0){
+		else if(strcmp(orden,"Copy")==0){
 			Copiar(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock, memdatos, argumento1, argumento2,  fent);
 			continue;
 		}
