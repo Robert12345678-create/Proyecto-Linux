@@ -8,37 +8,55 @@
 #define LONGITUD_COMANDO 100
 
 //		ALVARO
-void Printbytemaps(EXT_BYTE_MAPS *ext_bytemaps);
-
-//FUNCION leesuperbloque, print informacion superbloque
-void LeeSuperBloque(EXT_SIMPLE_SUPERBLOCK *psup){
-	printf("Bloque %u bytes\n", psup->s_block_size);
-	printf("inodos particion = %u\n", psup->s_inodes_count);
-	printf("inodos libres = %u\n", psup->s_free_inodes_count);
-	printf("Bloques particion = %u\n", psup->s_blocks_count);
-	printf("Bloques libres = %u\n", psup->s_free_blocks_count);
-	printf("Primer bloque de datos = %u\n", psup->s_first_data_block);
+void Printbytemaps(EXT_BYTE_MAPS *ext_bytemaps){
+	
 }
-
-int Imprimir(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_DATOS *memdatos, char *nombre);
-int Borrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,
-           EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock,
-           char *nombre,  FILE *fich);
-int Copiar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,
-           EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock,
-           EXT_DATOS *memdatos, char *nombreorigen, char *nombredestino,  FILE *fich);
+void LeeSuperBloque(EXT_SIMPLE_SUPERBLOCK *psup){
+	
+}
+int Imprimir(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_DATOS *memdatos, char *nombre){
+	
+}
+int Borrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock,char *nombre,  FILE *fich){
+	
+}
+int Copiar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock, EXT_DATOS *memdatos, char *nombreorigen, char *nombredestino,  FILE *fich){
+	
+}
 		   
 		   
 		   
-void Grabarinodosydirectorio(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, FILE *fich);
-void GrabarByteMaps(EXT_BYTE_MAPS *ext_bytemaps, FILE *fich);
-void GrabarSuperBloque(EXT_SIMPLE_SUPERBLOCK *ext_superblock, FILE *fich);
-void GrabarDatos(EXT_DATOS *memdatos, FILE *fich);
+void Grabarinodosydirectorio(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, FILE *fich){
+	
+}
+void GrabarByteMaps(EXT_BYTE_MAPS *ext_bytemaps, FILE *fich){
+	
+}
+void GrabarSuperBloque(EXT_SIMPLE_SUPERBLOCK *ext_superblock, FILE *fich){
+	
+}
+void GrabarDatos(EXT_DATOS *memdatos, FILE *fich){
+	
+}
 
 //		FIN ALVARO
 
 
 //FUNCIONES
+
+
+// Funcion ComprobarComando
+
+int ComprobarComando(char* comando,char* orden,char* argumento1,char* argumento2){
+	
+	orden = strtok(comando, " ");
+	argumento1 = strtok(NULL, " ");
+	argumento2 = strtok(NULL, " ");
+	
+	
+	
+	return 0;
+}
 
 
 void info(int tamBloque, int inodosPart, int inodosLibres, int numBloques, int bloqLibres, int primBloqDeDatos){
@@ -68,8 +86,11 @@ int Renombrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, char *nombrea
 	if(fopen(nombrenuevo, "r") == 0 && fopen(nombreantiguo, "r") != 0){
 		rename(nombrenuevo, nombreantiguo);
 	}
-	else{
-		printf("ERROR: El fichero %s", nombreantiguo);
+	if(fopen(nombreantiguo, "r") == 0){
+		printf("ERROR: El fichero %s no existe\n", nombreantiguo);
+	}
+	if(fopen(nombrenuevo, "r") != 0){
+		printf("ERROR: El fichero %s ya existe\n", nombrenuevo);
 	}
 }
 
@@ -84,7 +105,7 @@ int BuscaFich(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, char *nombre)
 
 
 // Lee una línea
-char *leer_linea(void) {
+char *leer_linea() {
     size_t capacidad = 16, longitud = 0;
     char *buf = malloc(capacidad);
     int c;
@@ -119,7 +140,6 @@ char *leer_linea(void) {
 //			MAIN
 
 int main(){
-	FILE *fp;
 	int exit = 0;
 	char* lineaLeida = NULL;
 	
@@ -151,14 +171,14 @@ int main(){
     fread(&datosfich, SIZE_BLOQUE, MAX_BLOQUES_PARTICION, fent);    
      
     
-	if(fp == NULL){
+	if(fent == NULL){
 		printf("Error al abrir la particion\n");
-		return 0;
+		return 1;
 	}
 	
     memcpy(&ext_superblock,(EXT_SIMPLE_SUPERBLOCK *)&datosfich[0], SIZE_BLOQUE);
     memcpy(&directorio,(EXT_ENTRADA_DIR *)&datosfich[3], SIZE_BLOQUE);
-    memcpy(&ext_bytemaps,(EXT_BLQ_INODOS *)&datosfich[1], SIZE_BLOQUE);
+    memcpy(&ext_bytemaps,(EXT_BYTE_MAPS *)&datosfich[1], SIZE_BLOQUE);
     memcpy(&ext_blq_inodos,(EXT_BLQ_INODOS *)&datosfich[2], SIZE_BLOQUE);
     memcpy(&memdatos,(EXT_DATOS *)&datosfich[4],MAX_BLOQUES_DATOS*SIZE_BLOQUE);
 
@@ -171,12 +191,16 @@ int main(){
 			fflush(stdin);
 			fgets(comando, LONGITUD_COMANDO, stdin);
 		} while (ComprobarComando(comando,orden,argumento1,argumento2) !=0);
-	    if (strcmp(orden,"dir")==0) {
+	    if (strcmp(orden,"dir")!=0) {
             Directorio(&directorio,&ext_blq_inodos);
             continue;
         }
-		else if(strcmp(orden,"rename")==0){
+		else if(strcmp(orden,"rename")!=0){
 			Renombrar(&directorio, &ext_blq_inodos, argumento1, argumento2);
+			continue;
+		}
+		else if(strcmp(orden,"info")!=0){
+			info(ext_superblock.s_block_size, ext_superblock.s_inodes_count, ext_superblock.s_free_inodes_count, ext_superblock.s_blocks_count, ext_superblock.s_free_blocks_count, ext_superblock.s_first_data_block);
 			continue;
 		}
 
@@ -235,8 +259,5 @@ int main(){
 	}*/
 	
 	//Dar valores Bloque
-	//SuperBloque.s_inodes_count = fp.
-	
-	//Al escibri info se pasa esto
-	info(ext_superblock.s_block_size, ext_superblock.s_inodes_count, ext_superblock.s_free_inodes_count, ext_superblock.s_blocks_count, ext_superblock.s_free_blocks_count, ext_superblock.s_first_data_block);
+	//SuperBloque.s_inodes_count = fp
 }
