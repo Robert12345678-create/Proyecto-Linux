@@ -53,7 +53,7 @@ int Imprimir(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_DATOS *mem
     }
 
 	int inodo = directorio[pos].dir_inodo;
-	int tam = inodos->blq.inodos[inodo].size_fichero;
+	int tam = inodos->blq_inodos[inodo].size_fichero;
 	int leidos = 0;
 
 	//recorrer bloque e imprimir
