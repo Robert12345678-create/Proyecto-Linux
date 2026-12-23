@@ -7,7 +7,9 @@
 
 #define LONGITUD_COMANDO 100
 
-//		ALVARO
+
+//			FUNCIONES
+
 
 //Funcion para comando bytemaps
 void Printbytemaps(EXT_BYTE_MAPS *ext_bytemaps){
@@ -73,7 +75,9 @@ int Imprimir(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_DATOS *mem
 	printf("\n");
 	return 0;
 	
-}//FIN FUNCION IMPRIPIR
+}
+
+
 
 // Elimina un fichero. Devuelve 0 si bien, -1 si no existe.
 int Borrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,
@@ -116,7 +120,7 @@ int Borrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,
 	directorio[pos].dir_inodo = NULL_INODO;
 
 	return 0;
-}//FIN FUNCION BORRAR
+}
 
 
 int Copiar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,
@@ -249,11 +253,11 @@ void GrabarDatos(EXT_DATOS *memdatos, FILE *fich){
 	fwrite(memdatos, SIZE_BLOQUE, MAX_BLOQUES_DATOS, fich);
 }
 
-//		FIN ALVARO
 
 
 
-//FUNCIONES
+
+
 
 
 // Funcion ComprobarComando
@@ -418,7 +422,7 @@ int main(){
 		//Si el comando no se ha introducido bien da error
 		
 		else {
-			printf("Error: No existe este comando\n");
+			printf("Error: No existe este comando\");
 		}
     }
 	
