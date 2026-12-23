@@ -8,36 +8,80 @@
 #define LONGITUD_COMANDO 100
 
 //		ALVARO
+
+//Funcion para comando bytemaps
 void Printbytemaps(EXT_BYTE_MAPS *ext_bytemaps){
-	
+	printf("Inodos: ");
+	for (int i = 0; i < MAX_INODOS; i++) {
+		printf("%u ", ext_bytemaps->bmap_inodos[i]);
+    }
+	printf("\n");
+
+	printf("Bloques(0-25): ");
+	for (int i = 0; i < 25; i++) {
+        printf("%u ", ext_bytemaps->bmap_bloques[i]);
+    }
+	printf("\n");
 }
+
+//FUNCION leesuperbloque, print informacion superbloque
 void LeeSuperBloque(EXT_SIMPLE_SUPERBLOCK *psup){
-	
+	printf("Bloque %u bytes\n", psup->s_block_size);
+	printf("inodos particion = %u\n", psup->s_inodes_count);
+	printf("inodos libres = %u\n", psup->s_free_inodes_count);
+	printf("Bloques particion = %u\n", psup->s_blocks_count);
+	printf("Bloques libres = %u\n", psup->s_free_blocks_count);
+	printf("Primer bloque de datos = %u\n", psup->s_first_data_block);
 }
+
+//Devuelve -1 si el fichero no existe y 0 si todo ok
 int Imprimir(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_DATOS *memdatos, char *nombre){
+	int pos = -1;
+
+	//busca fichero en directorio
+	for (int i = 1; i < MAX_FICHEROS && pos == -1; i++) {
+        if (directorio[i].dir_inodo != NULL_INODO &&
+            strcmp(directorio[i].dir_nfich, nombre) == 0) {
+            pos = i;
+        }
+    }
+
+	//control errores
+    if (pos == -1) {
+        printf("ERROR: Fichero %s no encontrado\n", nombre);
+        return -1;
+    }
+
+	int inodo = directorio[pos].dir_inodo;
+	int tam = inodos->blq.inodos[inodo].size_fichero;
+	int leidos = 0;
+
+	//recorrer bloque e imprimir
+	for(int j = 0; j < MAX_NUMS_BLOQUE_INODO && leidos < tam; j++){
+		int bloque = inodos->blq_inodos[inodo].i_nbloque[j];
+        if (bloque != NULL_BLOQUE) {
+            for (int k = 0; k < SIZE_BLOQUE && leidos < tam; k++) {
+                printf("%c", memdatos[bloque - PRIM_BLOQUE_DATOS].dato[k]);
+                leidos++;
+            }
+		}
+	}
 	
-}
-int Borrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock,char *nombre,  FILE *fich){
+	printf("\n");
+	return 0;
 	
-}
-int Copiar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock, EXT_DATOS *memdatos, char *nombreorigen, char *nombredestino,  FILE *fich){
-	
-}
+}//FIN FUNCION IMPRIPIR
+
+int Borrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock,  char *nombre,  FILE *fich);
+
+int Copiar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,  EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock, EXT_DATOS *memdatos, char *nombreorigen, char *nombredestino,  FILE *fich);
 		   
 		   
 		   
-void Grabarinodosydirectorio(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, FILE *fich){
-	
-}
-void GrabarByteMaps(EXT_BYTE_MAPS *ext_bytemaps, FILE *fich){
-	
-}
-void GrabarSuperBloque(EXT_SIMPLE_SUPERBLOCK *ext_superblock, FILE *fich){
-	
-}
-void GrabarDatos(EXT_DATOS *memdatos, FILE *fich){
-	
-}
+void Grabarinodosydirectorio(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, FILE *fich);
+void GrabarByteMaps(EXT_BYTE_MAPS *ext_bytemaps, FILE *fich);
+void GrabarSuperBloque(EXT_SIMPLE_SUPERBLOCK *ext_superblock, FILE *fich);
+void GrabarDatos(EXT_DATOS *memdatos, FILE *fich);
 
 //		FIN ALVARO
 
