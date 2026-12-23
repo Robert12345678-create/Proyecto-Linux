@@ -249,11 +249,11 @@ int main(){
 			continue;
 		}
 		else if(strcmp(orden,"remove")==0){
-			
+			Borrar(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock,  argumento1,  fent);
 			continue;
 		}
 		else if(strcmp(orden,"copy")==0){
-			
+			Copiar(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock, memdatos, argumento1, argumento2,  fent);
 			continue;
 		}
 		
