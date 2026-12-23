@@ -9,7 +9,17 @@
 
 //		ALVARO
 void Printbytemaps(EXT_BYTE_MAPS *ext_bytemaps);
-void LeeSuperBloque(EXT_SIMPLE_SUPERBLOCK *psup);
+
+//FUNCION leesuperbloque, print informacion superbloque
+void LeeSuperBloque(EXT_SIMPLE_SUPERBLOCK *psup){
+	printf("Bloque %u bytes\n", psup->s_block_size);
+	printf("inodos particion = %u\n", psup->s_inodes_count);
+	printf("inodos libres = %u\n", psup->s_free_inodes_count);
+	printf("Bloques particion = %u\n", psup->s_blocks_count);
+	printf("Bloques libres = %u\n", psup->s_free_blocks_count);
+	printf("Primer bloque de datos = %u\n", psup->s_first_data_block);
+}
+
 int Imprimir(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_DATOS *memdatos, char *nombre);
 int Borrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,
            EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock,
