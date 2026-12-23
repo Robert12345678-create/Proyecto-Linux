@@ -75,7 +75,49 @@ int Imprimir(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_DATOS *mem
 	
 }//FIN FUNCION IMPRIPIR
 
-int Borrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos, EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock,  char *nombre,  FILE *fich);
+// Elimina un fichero. Devuelve 0 si bien, -1 si no existe.
+int Borrar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,
+           EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock,
+           char *nombre, FILE *fich) {
+	int pos = -1;
+
+	//Buscar el fichero en el directorio
+	for (int i = 1; i < MAX_FICHEROS && pos == -1; i++) {
+		if (directorio[i].dir_inodo != NULL_INODO &&
+			strcmp(directorio[i].dir_nfich, nombre) == 0) {
+			pos = i;
+		}
+	}
+
+	if (pos == -1) {
+		printf("ERROR: Fichero %s no encontrado\n", nombre);
+		return -1;
+	}
+
+	int inodo = directorio[pos].dir_inodo;
+
+	// Liberar todos los bloques que ocupa el fichero
+	for (int j = 0; j < MAX_NUMS_BLOQUE_INODO; j++) {
+		int bloque = inodos->blq_inodos[inodo].i_nbloque[j];
+		if (bloque != NULL_BLOQUE) {
+			ext_bytemaps->bmap_bloques[bloque] = 0;
+			ext_superblock->s_free_blocks_count++;
+			inodos->blq_inodos[inodo].i_nbloque[j] = NULL_BLOQUE;
+		}
+	}
+
+	// Liberar el inodo
+	inodos->blq_inodos[inodo].size_fichero = 0;
+	ext_bytemaps->bmap_inodos[inodo] = 0;
+	ext_superblock->s_free_inodes_count++;
+
+	// Vaciar la entrada del directorio
+	strcpy(directorio[pos].dir_nfich, "");
+	directorio[pos].dir_inodo = NULL_INODO;
+
+	return 0;
+}//FIN FUNCION BORRAR
+
 
 int Copiar(EXT_ENTRADA_DIR *directorio, EXT_BLQ_INODOS *inodos,  EXT_BYTE_MAPS *ext_bytemaps, EXT_SIMPLE_SUPERBLOCK *ext_superblock, EXT_DATOS *memdatos, char *nombreorigen, char *nombredestino,  FILE *fich);
 		   
