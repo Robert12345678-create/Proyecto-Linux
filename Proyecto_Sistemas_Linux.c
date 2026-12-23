@@ -389,11 +389,20 @@ int main(){
 			continue;
 		}
 		else if(strcmp(orden,"remove")==0){
-			Borrar(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock,  argumento1,  fent);
+			if(Borrar(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock,  argumento1,  fent) == 0){
+				Grabarinodosydirectorio(directorio, &ext_blq_inodos, fent);
+				GrabarByteMaps(&ext_bytemaps, fent);
+				GrabarSuperBloque(&ext_superblock, fent);
+			}
 			continue;
 		}
-		else if(strcmp(orden,"Copy")==0){
-			Copiar(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock, memdatos, argumento1, argumento2,  fent);
+		else if(strcmp(orden,"copy")==0){
+			if(Copiar(directorio, &ext_blq_inodos, &ext_bytemaps, &ext_superblock, memdatos, argumento1, argumento2,  fent)== 0){
+				Grabarinodosydirectorio(directorio, &ext_blq_inodos, fent);
+				GrabarByteMaps(&ext_bytemaps, fent);
+				GrabarSuperBloque(&ext_superblock, fent);
+				GrabarDatos(memdatos, fent);
+			}
 			continue;
 		}
 		
